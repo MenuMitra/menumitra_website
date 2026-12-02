@@ -120,7 +120,12 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
                   v2.4 API Server
                 </span>
                 <div className="flex gap-1.5 flex-wrap">
-                  {(Object.entries(V24_ENV_PRESETS) as [string, string][]).map(([label, url]) => {
+                  {(
+                    [
+                      ['production', V24_ENV_PRESETS.production],
+                      ['uat', V24_ENV_PRESETS.uat],
+                    ] as const
+                  ).map(([label, url]) => {
                     const isSelected = apiBaseUrl.replace(/\/+$/, '') === url;
                     const displayLabel = label === 'uat' ? 'UAT' : label;
                     return (

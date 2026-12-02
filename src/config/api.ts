@@ -20,13 +20,13 @@ export const ACTIVE_API_ENV: ApiEnvironment = resolveApiEnv();
 export const WEBSITE_API_PRESETS: Record<ApiEnvironment, string> = {
   uat: 'https://menusmitra.xyz/uat/2.4.0/website_api',
   production: 'https://menu4.xyz/v2.3/website_api',
-  local: 'http://localhost:8000/local/2.4.0/website_api',
+  local: 'https://menusmitra.xyz/uat/2.4.0/website_api',
 };
 
 export const V24_ENV_PRESETS = {
   production: 'https://menu4.xyz/production/2.4.0',
   uat: 'https://menusmitra.xyz/uat/2.4.0',
-  local: 'http://localhost:8000/local/2.4.0',
+  local: 'https://menusmitra.xyz/uat/2.4.0',
 } as const;
 
 const API_CONFIG = {
