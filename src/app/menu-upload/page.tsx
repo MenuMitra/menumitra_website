@@ -19,8 +19,8 @@ export default async function MenuUploadPage({ searchParams }: MenuUploadPagePro
           <div className="mb-12 text-center max-w-[680px] mx-auto">
             <h2>Menu Bulk Upload</h2>
             <p className="text-lg text-gray-600 mt-4 leading-relaxed">
-              Sign in as MenuMitra staff, pick an onboarded outlet, generate a 42-column CSV from
-              menu photos using our AI prompt, and bulk-import items directly into the outlet.
+              Sign in as MenuMitra staff, pick an onboarded outlet, generate a menu CSV from menu
+              photos using our AI prompt, and bulk-import items directly into the outlet.
             </p>
           </div>
           <MenuUploadWorkspace initialOutletId={initialOutletId} />

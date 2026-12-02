@@ -3,12 +3,10 @@
 // Can be overridden by NEXT_PUBLIC_API_BASE_URL environment variable
 
 const API_CONFIG = {
-  // Production base URL
-  // Can be overridden by NEXT_PUBLIC_API_BASE_URL environment variable
-  baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || 'https://menu4.xyz/v2.3/website_api',
-  // Development base URL  : https://menu4.xyz
-  // Production base URL : https://menusmitra.xyz
-  // baseUrl: process.env.NEXT_PUBLIC_API_BASE_URL || 'https://menusmitra.xyz/v2.3/website_api',
+  // UAT base URL (can be overridden by NEXT_PUBLIC_API_BASE_URL environment variable)
+  baseUrl:
+    process.env.NEXT_PUBLIC_API_BASE_URL ||
+    'https://menusmitra.xyz/uat/2.4.0/website_api',
   
   // API Endpoints
   endpoints: {
@@ -57,10 +55,10 @@ export const API_ENDPOINTS = {
 export const API_BASE_URL = API_CONFIG.baseUrl;
 export const API_HEADERS = API_CONFIG.defaultHeaders;
 
-// Helper function to get base domain (without /v2.3/website_api path)
+// Helper function to get base domain (without /website_api path)
 const getBaseDomain = (): string => {
   const baseUrl = API_CONFIG.baseUrl;
-  return baseUrl.replace(/\/v2(?:\.\d+)?\/website_api\/?$/, '');
+  return baseUrl.replace(/\/(?:uat\/|production\/|local\/)?v?\d+(?:\.\d+)*\/website_api\/?$/, '');
 };
 
 // Helper function to get product download URL
@@ -83,7 +81,7 @@ export const V24_ENV_PRESETS = {
 } as const;
 
 export const V24_API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_V24_BASE_URL || V24_ENV_PRESETS.production
+  process.env.NEXT_PUBLIC_API_V24_BASE_URL || V24_ENV_PRESETS.uat
 ).replace(/\/+$/, '');
 
 export const V24_API_PATHS = {

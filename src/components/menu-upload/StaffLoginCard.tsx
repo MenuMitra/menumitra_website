@@ -47,7 +47,6 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
     setError('');
 
     try {
-      saveV24BaseUrl(apiBaseUrl);
       const data = await staffLoginStep1(mobile, apiBaseUrl);
       setDetectedRole(data?.role || null);
       setStep('pin');
@@ -123,6 +122,7 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
                 <div className="flex gap-1.5 flex-wrap">
                   {(Object.entries(V24_ENV_PRESETS) as [string, string][]).map(([label, url]) => {
                     const isSelected = apiBaseUrl.replace(/\/+$/, '') === url;
+                    const displayLabel = label === 'uat' ? 'UAT' : label;
                     return (
                       <button
                         key={label}
@@ -132,10 +132,13 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
                           backgroundColor: isSelected ? '#18181b' : '#ffffff',
                           color: isSelected ? '#ffffff' : '#374151',
                           borderColor: isSelected ? '#18181b' : '#d1d5db',
+                          padding: '4px 12px',
                         }}
-                        className="px-2.5 py-1 rounded-full text-xs font-medium border transition-colors capitalize"
+                        className="rounded-full text-xs font-medium border transition-colors capitalize"
                       >
-                        {label}
+                        <span style={{ color: isSelected ? '#ffffff' : '#374151' }}>
+                          {displayLabel}
+                        </span>
                       </button>
                     );
                   })}
@@ -145,7 +148,7 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
                 type="url"
                 value={apiBaseUrl}
                 onChange={(e) => handleBaseUrlChange(e.target.value)}
-                placeholder="https://menu4.xyz/production/2.4.0"
+                placeholder="https://menusmitra.xyz/uat/2.4.0"
                 className="w-full text-xs rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-800 outline-none focus:border-primary"
               />
             </div>

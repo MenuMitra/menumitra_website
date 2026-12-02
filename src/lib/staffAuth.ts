@@ -9,7 +9,7 @@ import {
 
 const SESSION_STORAGE_KEY = 'menumitra_staff_session_v24';
 const DEVICE_ID_STORAGE_KEY = 'menumitra_web_device_id';
-const BASE_URL_STORAGE_KEY = 'menumitra_v24_base_url';
+const BASE_URL_STORAGE_KEY = 'menumitra_v24_custom_base_url';
 
 export interface StaffSession {
   accessToken: string;
