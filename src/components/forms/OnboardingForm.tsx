@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import axios from 'axios';
 import toast from 'react-hot-toast';
-import { ChevronLeft, ChevronRight, Building2, Users, Store, CheckCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Building2, Users, Store, CheckCircle, UploadCloud } from 'lucide-react';
 import { API_ENDPOINTS } from '@/config/api';
 
 // ponytail: hardcoded defaults — update when admin wants to expose subscription/module selection
@@ -115,6 +116,10 @@ export default function OnboardingForm() {
   const [step, setStep] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [createdOutlet, setCreatedOutlet] = useState<{
+    outlet_id?: number;
+    outlet_code?: string;
+  } | null>(null);
 
   // Company state
   const [company, setCompany] = useState({
@@ -222,6 +227,13 @@ export default function OnboardingForm() {
       });
 
       if (response.data?.detail) {
+        const createdData = response.data?.data;
+        if (createdData?.outlet_id || createdData?.outlet_code) {
+          setCreatedOutlet({
+            outlet_id: createdData.outlet_id,
+            outlet_code: createdData.outlet_code,
+          });
+        }
         toast.success(
           'Onboarding submitted successfully! Your account is under review. Admin will activate it shortly.',
           { duration: 8000 },
@@ -256,6 +268,34 @@ export default function OnboardingForm() {
             <p className="text-gray-600">
               An admin will review and activate your account. You will be notified once it&apos;s active.
             </p>
+            {createdOutlet && (createdOutlet.outlet_id || createdOutlet.outlet_code) && (
+              <div className="mt-6 inline-flex flex-col items-center gap-3">
+                <div className="px-4 py-2 rounded-lg bg-gray-50 border border-gray-200 text-sm text-gray-700">
+                  {createdOutlet.outlet_id && (
+                    <span>
+                      Outlet ID: <strong className="font-mono">{createdOutlet.outlet_id}</strong>
+                    </span>
+                  )}
+                  {createdOutlet.outlet_id && createdOutlet.outlet_code && <span className="mx-2">•</span>}
+                  {createdOutlet.outlet_code && (
+                    <span>
+                      Outlet Code: <strong className="font-mono">{createdOutlet.outlet_code}</strong>
+                    </span>
+                  )}
+                </div>
+                <Link
+                  href={
+                    createdOutlet.outlet_id
+                      ? `/menu-upload?outletId=${createdOutlet.outlet_id}`
+                      : '/menu-upload'
+                  }
+                  className="btn inline-flex items-center gap-2"
+                >
+                  <UploadCloud className="w-4 h-4" />
+                  Upload Menu CSV for This Outlet
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       </div>

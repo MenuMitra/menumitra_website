@@ -43,7 +43,8 @@ import {
   Calendar,
   Briefcase,
   Headphones,
-  TrendingUp
+  TrendingUp,
+  UploadCloud
 } from 'lucide-react';
  
 
@@ -176,6 +177,19 @@ const FooterSection: React.FC<FooterSectionProps> = ({ className = '' }) => {
                   <span className="flex items-center gap-2">
                     <Store className="w-4 h-4" />
                     Outlet Onboarding
+                  </span>
+                </Link>
+              </li>
+              <li>
+                <Link 
+                  href="/menu-upload" 
+                  className={`relative inline-block overflow-hidden text-base capitalize before:absolute before:bottom-0 before:left-0 before:h-[1px] before:w-full before:origin-right before:scale-x-0 before:bg-paragraph before:transition-transform before:duration-500 before:content-[''] before:hover:origin-left before:hover:scale-x-100 ${
+                    isActive('/menu-upload') ? 'text-primary' : 'text-paragraph'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <UploadCloud className="w-4 h-4" />
+                    Menu Bulk Upload
                   </span>
                 </Link>
               </li>
