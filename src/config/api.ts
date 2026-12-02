@@ -1,12 +1,38 @@
 // API Configuration
-// Single production base URL
-// Can be overridden by NEXT_PUBLIC_API_BASE_URL environment variable
+// Environment-driven via Netlify / Next.js env vars:
+//   1. NEXT_PUBLIC_API_ENV = 'uat' | 'production' | 'local' (default: 'uat')
+//   2. Optional explicit URL overrides:
+//      - NEXT_PUBLIC_API_BASE_URL (website_api base)
+//      - NEXT_PUBLIC_API_V24_BASE_URL (v2.4 root for common/admin/pos/website_api)
+//      - NEXT_PUBLIC_API_V24_APP_TYPE (default: 'admin')
+
+export type ApiEnvironment = 'uat' | 'production' | 'local';
+
+const resolveApiEnv = (): ApiEnvironment => {
+  const raw = (process.env.NEXT_PUBLIC_API_ENV || 'uat').trim().toLowerCase();
+  if (raw === 'production' || raw === 'prod') return 'production';
+  if (raw === 'local') return 'local';
+  return 'uat';
+};
+
+export const ACTIVE_API_ENV: ApiEnvironment = resolveApiEnv();
+
+export const WEBSITE_API_PRESETS: Record<ApiEnvironment, string> = {
+  uat: 'https://menusmitra.xyz/uat/2.4.0/website_api',
+  production: 'https://menu4.xyz/v2.3/website_api',
+  local: 'http://localhost:8000/local/2.4.0/website_api',
+};
+
+export const V24_ENV_PRESETS = {
+  production: 'https://menu4.xyz/production/2.4.0',
+  uat: 'https://menusmitra.xyz/uat/2.4.0',
+  local: 'http://localhost:8000/local/2.4.0',
+} as const;
 
 const API_CONFIG = {
-  // UAT base URL (can be overridden by NEXT_PUBLIC_API_BASE_URL environment variable)
-  baseUrl:
-    process.env.NEXT_PUBLIC_API_BASE_URL ||
-    'https://menusmitra.xyz/uat/2.4.0/website_api',
+  baseUrl: (
+    process.env.NEXT_PUBLIC_API_BASE_URL || WEBSITE_API_PRESETS[ACTIVE_API_ENV]
+  ).replace(/\/+$/, ''),
   
   // API Endpoints
   endpoints: {
@@ -74,14 +100,8 @@ export const V24_APP_VERSION = '2.4.0';
 export const V24_APP_TYPE = process.env.NEXT_PUBLIC_API_V24_APP_TYPE || 'admin';
 export const V24_APP_SOURCE = 'website';
 
-export const V24_ENV_PRESETS = {
-  production: 'https://menu4.xyz/production/2.4.0',
-  uat: 'https://menusmitra.xyz/uat/2.4.0',
-  local: 'http://localhost:8000/local/2.4.0',
-} as const;
-
 export const V24_API_BASE_URL = (
-  process.env.NEXT_PUBLIC_API_V24_BASE_URL || V24_ENV_PRESETS.uat
+  process.env.NEXT_PUBLIC_API_V24_BASE_URL || V24_ENV_PRESETS[ACTIVE_API_ENV]
 ).replace(/\/+$/, '');
 
 export const V24_API_PATHS = {
