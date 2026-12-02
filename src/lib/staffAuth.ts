@@ -1,15 +1,15 @@
 import axios, { AxiosError } from 'axios';
 import {
-  V24_API_BASE_URL,
   V24_APP_SOURCE,
   V24_APP_TYPE,
   V24_APP_VERSION,
+  getV24ApiBaseUrl,
   getV24ApiUrl,
 } from '@/config/api';
 
 const SESSION_STORAGE_KEY = 'menumitra_staff_session_v24';
 const DEVICE_ID_STORAGE_KEY = 'menumitra_web_device_id';
-const BASE_URL_STORAGE_KEY = 'menumitra_v24_custom_base_url';
+const LEGACY_BASE_URL_STORAGE_KEY = 'menumitra_v24_custom_base_url';
 
 export interface StaffSession {
   accessToken: string;
@@ -53,28 +53,19 @@ export function getDeviceModel(): string {
   return 'Web Browser';
 }
 
-export function getSavedV24BaseUrl(): string {
-  if (typeof window === 'undefined') return V24_API_BASE_URL;
-  return window.localStorage.getItem(BASE_URL_STORAGE_KEY) || V24_API_BASE_URL;
-}
-
-export function saveV24BaseUrl(url: string): void {
-  if (typeof window === 'undefined') return;
-  const cleaned = url.trim().replace(/\/+$/, '');
-  if (cleaned) {
-    window.localStorage.setItem(BASE_URL_STORAGE_KEY, cleaned);
-  } else {
-    window.localStorage.removeItem(BASE_URL_STORAGE_KEY);
-  }
-}
-
 export function getStaffSession(): StaffSession | null {
   if (typeof window === 'undefined') return null;
   try {
+    window.localStorage.removeItem(LEGACY_BASE_URL_STORAGE_KEY);
     const raw = window.localStorage.getItem(SESSION_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as StaffSession;
     if (!parsed?.accessToken || !parsed?.userId) return null;
+    const expectedBaseUrl = getV24ApiBaseUrl();
+    if (!parsed.apiBaseUrl || parsed.apiBaseUrl.replace(/\/+$/, '') !== expectedBaseUrl) {
+      window.localStorage.removeItem(SESSION_STORAGE_KEY);
+      return null;
+    }
     return parsed;
   } catch {
     return null;
@@ -120,11 +111,11 @@ export function extractApiErrorMessage(err: unknown, fallback = 'Request failed.
   return fallback;
 }
 
-export async function staffLoginStep1(mobile: string, baseUrl?: string): Promise<{ role?: string | null }> {
+export async function staffLoginStep1(mobile: string): Promise<{ role?: string | null }> {
   const deviceId = getOrCreateDeviceId();
   const deviceModel = getDeviceModel();
   const response = await axios.post<{ role?: string | null }>(
-    getV24ApiUrl('login', baseUrl),
+    getV24ApiUrl('login'),
     {
       mobile,
       app_type: V24_APP_TYPE,
@@ -139,10 +130,9 @@ export async function staffLoginStep1(mobile: string, baseUrl?: string): Promise
 
 export async function staffVerifyPinStep2(
   mobile: string,
-  pin: string,
-  baseUrl?: string
+  pin: string
 ): Promise<StaffSession> {
-  const resolvedBaseUrl = (baseUrl || getSavedV24BaseUrl()).replace(/\/+$/, '');
+  const resolvedBaseUrl = getV24ApiBaseUrl();
   const deviceId = getOrCreateDeviceId();
   const deviceModel = getDeviceModel();
   const response = await axios.post<{

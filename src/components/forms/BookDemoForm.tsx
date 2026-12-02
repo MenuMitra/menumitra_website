@@ -110,7 +110,7 @@ const BookDemoForm: React.FC<BookDemoFormProps> = ({
   description = "Fill out the form below and our team will contact you within 24 hours to schedule your personalized demo.",
   submitButtonText = "Book Now",
   fields = defaultFields,
-  apiEndpoint = API_ENDPOINTS.CREATE_WEBSITE_BOOKING,
+  apiEndpoint,
   apiHeaders = { 'Content-Type': 'application/json' },
   className = "",
   showBackground = true,
@@ -154,7 +154,8 @@ const BookDemoForm: React.FC<BookDemoFormProps> = ({
     }
     
     try {
-      const response = await axios.post(apiEndpoint, formData, {
+      const targetEndpoint = apiEndpoint || API_ENDPOINTS.CREATE_WEBSITE_BOOKING;
+      const response = await axios.post(targetEndpoint, formData, {
         headers: apiHeaders,
       });
       

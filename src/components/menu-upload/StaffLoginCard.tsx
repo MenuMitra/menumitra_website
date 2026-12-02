@@ -2,13 +2,10 @@
 
 import React, { useState } from 'react';
 import toast from 'react-hot-toast';
-import { Lock, Phone, ShieldCheck, Settings2, ArrowLeft } from 'lucide-react';
-import { V24_ENV_PRESETS } from '@/config/api';
+import { Lock, Phone, ShieldCheck, ArrowLeft } from 'lucide-react';
 import {
   StaffSession,
   extractApiErrorMessage,
-  getSavedV24BaseUrl,
-  saveV24BaseUrl,
   staffLoginStep1,
   staffVerifyPinStep2,
 } from '@/lib/staffAuth';
@@ -25,16 +22,8 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
 
-  const [showEnvConfig, setShowEnvConfig] = useState(false);
-  const [apiBaseUrl, setApiBaseUrl] = useState<string>(() => getSavedV24BaseUrl());
-
   const isMobileValid = /^[6-9]\d{9}$/.test(mobile);
   const isPinValid = /^\d{4}$/.test(pin);
-
-  const handleBaseUrlChange = (nextUrl: string) => {
-    setApiBaseUrl(nextUrl);
-    saveV24BaseUrl(nextUrl);
-  };
 
   const handleMobileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -47,7 +36,7 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
     setError('');
 
     try {
-      const data = await staffLoginStep1(mobile, apiBaseUrl);
+      const data = await staffLoginStep1(mobile);
       setDetectedRole(data?.role || null);
       setStep('pin');
       toast.success('Account verified. Enter your 4-digit PIN.');
@@ -71,7 +60,7 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
     setError('');
 
     try {
-      const session = await staffVerifyPinStep2(mobile, pin, apiBaseUrl);
+      const session = await staffVerifyPinStep2(mobile, pin);
       toast.success(`Welcome, ${session.name}!`);
       onLoginSuccess(session);
     } catch (err) {
@@ -87,77 +76,20 @@ export default function StaffLoginCard({ onLoginSuccess }: StaffLoginCardProps) 
     <div className="relative z-10 max-w-[540px] mx-auto">
       <div className="bg-white rounded-medium p-2.5 shadow-nav">
         <div className="bg-white border border-dashed rounded border-gray-200 p-8 max-md:p-5">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div
-                className="w-11 h-11 rounded-full flex items-center justify-center"
-                style={{ backgroundColor: '#fff7ed', border: '1px solid #fed7aa' }}
-              >
-                <ShieldCheck className="w-5 h-5 text-primary" />
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-paragraph mb-0">Staff Sign In</h3>
-                <p className="text-xs text-gray-500 mb-0">
-                  Use your registered MenuMitra mobile &amp; 4-digit PIN
-                </p>
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowEnvConfig((v) => !v)}
-              className="p-2 rounded-full border border-gray-200 text-gray-500 hover:text-gray-800 hover:bg-gray-50 transition-colors"
-              title="API Environment Settings"
+          <div className="flex items-center gap-3 mb-6">
+            <div
+              className="w-11 h-11 rounded-full flex items-center justify-center"
+              style={{ backgroundColor: '#fff7ed', border: '1px solid #fed7aa' }}
             >
-              <Settings2 className="w-4 h-4" />
-            </button>
-          </div>
-
-          {showEnvConfig && (
-            <div className="mb-6 p-4 rounded-xl bg-gray-50 border border-gray-200 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wide text-gray-600">
-                  v2.4 API Server
-                </span>
-                <div className="flex gap-1.5 flex-wrap">
-                  {(
-                    [
-                      ['production', V24_ENV_PRESETS.production],
-                      ['uat', V24_ENV_PRESETS.uat],
-                    ] as const
-                  ).map(([label, url]) => {
-                    const isSelected = apiBaseUrl.replace(/\/+$/, '') === url;
-                    const displayLabel = label === 'uat' ? 'UAT' : label;
-                    return (
-                      <button
-                        key={label}
-                        type="button"
-                        onClick={() => handleBaseUrlChange(url)}
-                        style={{
-                          backgroundColor: isSelected ? '#18181b' : '#ffffff',
-                          color: isSelected ? '#ffffff' : '#374151',
-                          borderColor: isSelected ? '#18181b' : '#d1d5db',
-                          padding: '4px 12px',
-                        }}
-                        className="rounded-full text-xs font-medium border transition-colors capitalize"
-                      >
-                        <span style={{ color: isSelected ? '#ffffff' : '#374151' }}>
-                          {displayLabel}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-              <input
-                type="url"
-                value={apiBaseUrl}
-                onChange={(e) => handleBaseUrlChange(e.target.value)}
-                placeholder="https://menusmitra.xyz/uat/2.4.0"
-                className="w-full text-xs rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-800 outline-none focus:border-primary"
-              />
+              <ShieldCheck className="w-5 h-5 text-primary" />
             </div>
-          )}
+            <div>
+              <h3 className="text-xl font-bold text-paragraph mb-0">Staff Sign In</h3>
+              <p className="text-xs text-gray-500 mb-0">
+                Use your registered MenuMitra mobile &amp; 4-digit PIN
+              </p>
+            </div>
+          </div>
 
           {error && (
             <div className="mb-5 p-3.5 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
