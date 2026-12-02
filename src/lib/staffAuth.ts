@@ -83,24 +83,43 @@ export function clearStaffSession(): void {
 }
 
 /**
- * Extract a human-readable error message from FastAPI / Axios error responses.
+ * Extract a human-readable error message (including backend error code when present)
+ * from v2.4 error-contract / FastAPI / Axios error responses.
  */
 export function extractApiErrorMessage(err: unknown, fallback = 'Request failed. Please try again.'): string {
   if (axios.isAxiosError(err)) {
-    const axiosErr = err as AxiosError<{ detail?: unknown; message?: string; error?: string }>;
+    const axiosErr = err as AxiosError<{
+      detail?: unknown;
+      message?: string;
+      code?: string;
+      error?: string | { code?: unknown; message?: unknown; status?: unknown; field?: unknown };
+    }>;
     const data = axiosErr.response?.data;
+
+    if (data?.error && typeof data.error === 'object') {
+      const msg = typeof data.error.message === 'string' ? data.error.message.trim() : '';
+      const code = typeof data.error.code === 'string' ? data.error.code.trim() : '';
+      if (msg && code) return `${msg} (${code})`;
+      if (msg) return msg;
+      if (code) return code;
+    }
+
+    const topCode = typeof data?.code === 'string' ? data.code.trim() : '';
+
     if (typeof data?.detail === 'string' && data.detail.trim()) {
-      return data.detail;
+      return topCode ? `${data.detail.trim()} (${topCode})` : data.detail.trim();
     }
     if (Array.isArray(data?.detail) && data.detail.length > 0) {
       const first = data.detail[0] as { msg?: string; loc?: unknown[] };
-      if (first?.msg) return first.msg;
+      if (first?.msg) {
+        return topCode ? `${first.msg} (${topCode})` : first.msg;
+      }
     }
     if (typeof data?.message === 'string' && data.message.trim()) {
-      return data.message;
+      return topCode ? `${data.message.trim()} (${topCode})` : data.message.trim();
     }
     if (typeof data?.error === 'string' && data.error.trim()) {
-      return data.error;
+      return topCode ? `${data.error.trim()} (${topCode})` : data.error.trim();
     }
     if (axiosErr.message) {
       return axiosErr.message;
