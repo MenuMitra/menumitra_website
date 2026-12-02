@@ -145,7 +145,7 @@ export const getProductDownloadUrl = (filename: string): string => {
 // ============================================================================
 
 export const V24_APP_VERSION = '2.4.0';
-export const V24_APP_TYPE = process.env.NEXT_PUBLIC_API_V24_APP_TYPE || 'admin';
+export const V24_APP_TYPE = 'website';
 export const V24_APP_SOURCE = 'website';
 
 export const V24_API_BASE_URL = getV24ApiBaseUrl();
