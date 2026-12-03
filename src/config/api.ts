@@ -1,19 +1,23 @@
 // API Configuration
-// Deployment-based environment resolution:
-//   - menumitra.com / www.menumitra.com -> production
-//   - all other deployments (UAT, Netlify previews, localhost) -> uat
+// Environment & URL resolution precedence:
+//   1. Explicit URL overrides: NEXT_PUBLIC_API_BASE_URL / NEXT_PUBLIC_API_V24_BASE_URL
+//   2. Explicit env preset: NEXT_PUBLIC_API_ENV ('production' | 'uat')
+//   3. Deployment hostname: menumitra.com / www.menumitra.com -> 'production'
+//   4. Branch default: DEFAULT_API_ENV ('uat' on UAT branch, 'production' on production_v2.4 branch)
 
 export type ApiEnvironment = 'uat' | 'production';
+
+export const DEFAULT_API_ENV: ApiEnvironment = 'uat';
 
 export const PRODUCTION_HOSTNAMES = new Set(['menumitra.com', 'www.menumitra.com']);
 
 export const WEBSITE_API_PRESETS: Record<ApiEnvironment, string> = {
-  production: 'https://menu4.xyz/v2.3/website_api',
+  production: 'https://172.105.63.43/production/2.4.0/website_api',
   uat: 'https://menusmitra.xyz/uat/2.4.0/website_api',
 };
 
 export const V24_ENV_PRESETS: Record<ApiEnvironment, string> = {
-  production: 'https://menu4.xyz/production/2.4.0',
+  production: 'https://172.105.63.43/production/2.4.0',
   uat: 'https://menusmitra.xyz/uat/2.4.0',
 };
 
@@ -36,8 +40,13 @@ const extractHostname = (urlOrHost?: string): string | null => {
 };
 
 export const resolveApiEnv = (): ApiEnvironment => {
+  const raw = (process.env.NEXT_PUBLIC_API_ENV || '').trim().toLowerCase();
+  if (raw === 'production' || raw === 'prod') return 'production';
+  if (raw === 'uat') return 'uat';
+
   if (typeof window !== 'undefined' && window.location?.hostname) {
-    return isProductionHostname(window.location.hostname) ? 'production' : 'uat';
+    if (isProductionHostname(window.location.hostname)) return 'production';
+    return DEFAULT_API_ENV;
   }
 
   const deployUrl =
@@ -45,23 +54,24 @@ export const resolveApiEnv = (): ApiEnvironment => {
     process.env.URL ||
     process.env.DEPLOY_PRIME_URL;
   const deployHost = extractHostname(deployUrl);
-  if (deployHost) {
-    return isProductionHostname(deployHost) ? 'production' : 'uat';
+  if (deployHost && isProductionHostname(deployHost)) {
+    return 'production';
   }
 
-  const raw = (process.env.NEXT_PUBLIC_API_ENV || '').trim().toLowerCase();
-  if (raw === 'production' || raw === 'prod') return 'production';
-
-  return 'uat';
+  return DEFAULT_API_ENV;
 };
 
 export const ACTIVE_API_ENV: ApiEnvironment = resolveApiEnv();
 
 export const getWebsiteApiBaseUrl = (): string => {
+  const override = (process.env.NEXT_PUBLIC_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (override) return override;
   return WEBSITE_API_PRESETS[resolveApiEnv()];
 };
 
 export const getV24ApiBaseUrl = (): string => {
+  const override = (process.env.NEXT_PUBLIC_API_V24_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (override) return override;
   return V24_ENV_PRESETS[resolveApiEnv()];
 };
 
