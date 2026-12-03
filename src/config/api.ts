@@ -7,7 +7,7 @@
 
 export type ApiEnvironment = 'uat' | 'production';
 
-export const DEFAULT_API_ENV: ApiEnvironment = 'uat';
+export const DEFAULT_API_ENV: ApiEnvironment = 'production';
 
 export const PRODUCTION_HOSTNAMES = new Set(['menumitra.com', 'www.menumitra.com']);
 
