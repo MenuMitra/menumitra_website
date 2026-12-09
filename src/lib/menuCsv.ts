@@ -517,31 +517,12 @@ export function validateMenuCsv(
  * Build a short, token-efficient Option A AI System Prompt with plain-text compact sample CSV
  * (eliminating sparse empty-comma runs that cause LLM column shifts) and AI category-code rules.
  */
-export function buildMenuExtractionPrompt(params: {
+export function buildMenuExtractionPrompt(_params?: {
   outletName?: string;
   outletId?: number;
   outletCode?: string;
   categories?: CategorySummary[];
 }): string {
-  const outletLine = params.outletId
-    ? `Outlet: ${params.outletName || 'Selected Outlet'} (id:${params.outletId}${params.outletCode ? `, code:${params.outletCode}` : ''})`
-    : '';
-
-  let nextCatNum = 1;
-  if (params.categories && params.categories.length > 0) {
-    for (const c of params.categories) {
-      const m = c.menu_cat_code.match(/^MENCAT(\d+)$/i);
-      if (m) {
-        nextCatNum = Math.max(nextCatNum, parseInt(m[1], 10) + 1);
-      }
-    }
-  }
-
-  const categoryRule =
-    params.categories && params.categories.length > 0
-      ? `Category codes: ${params.categories.map((c) => `${c.menu_cat_code}=${c.name}`).join(', ')}. For new sections, generate MENCAT${nextCatNum}+ sequentially (never names).`
-      : 'Category: group menu sections and assign sequential codes MENCAT1, MENCAT2, ... (never category names).';
-
   const compactHeaders = [
     'Menu',
     'Category',
@@ -587,8 +568,8 @@ export function buildMenuExtractionPrompt(params: {
   ]);
 
   return [
-    `Extract all dishes from the menu images into UTF-8 CSV.${outletLine ? ` ${outletLine}` : ''}`,
-    categoryRule,
+    'Extract all dishes from the menu images into UTF-8 CSV.',
+    'Category: group menu sections and assign sequential codes MENCAT1, MENCAT2, ... (never category names).',
     'Rules: Food Type=veg|nonveg|vegan|egg; Spicy Index=1|2|3; Prices=numbers only (no ₹).',
     'Default Price is REQUIRED on every row (never blank; for Half/Full items, set Default Price=lowest portion price AND fill Portion 1..3; for single items, leave Portion columns empty).',
     'Infer missing Food Type, Spicy Index, and short Ingredients with high confidence. Quote fields with commas.',
