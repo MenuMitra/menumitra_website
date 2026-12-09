@@ -515,14 +515,18 @@ export function validateMenuCsv(
 
 /**
  * Build a short, token-efficient Option A AI System Prompt with plain-text compact sample CSV
- * (eliminating sparse empty-comma runs that cause LLM column shifts) and AI category-code rules.
+ * (eliminating sparse empty-comma runs that cause LLM column shifts) and category/pricing rules.
  */
-export function buildMenuExtractionPrompt(_params?: {
+export function buildMenuExtractionPrompt(params?: {
   outletName?: string;
   outletId?: number;
   outletCode?: string;
   categories?: CategorySummary[];
 }): string {
+  const outletLine = params?.outletId
+    ? `Outlet: ${params.outletName || 'Selected Outlet'} (id:${params.outletId}${params.outletCode ? `, code:${params.outletCode}` : ''})`
+    : '';
+
   const compactHeaders = [
     'Menu',
     'Category',
@@ -558,7 +562,7 @@ export function buildMenuExtractionPrompt(_params?: {
         'Food Type': 'nonveg',
         Ingredients: 'Mutton, Coconut, Malvani Spices',
         'Spicy Index': '3',
-        'Default Price': '450',
+        'Default Price': '',
         'Portion 1 Name': 'Half',
         'Portion 1 Price': '450',
         'Portion 2 Name': 'Full',
@@ -568,10 +572,10 @@ export function buildMenuExtractionPrompt(_params?: {
   ]);
 
   return [
-    'Extract all dishes from the menu images into UTF-8 CSV.',
-    'Category: group menu sections and assign sequential codes MENCAT1, MENCAT2, ... (never category names).',
+    `Extract all dishes from the menu images into UTF-8 CSV.${outletLine ? ` ${outletLine}` : ''}`,
+    'Category: Extract category names from photo or pdf and add category names under category column',
     'Rules: Food Type=veg|nonveg|vegan|egg; Spicy Index=1|2|3; Prices=numbers only (no ₹).',
-    'Default Price is REQUIRED on every row (never blank; for Half/Full items, set Default Price=lowest portion price AND fill Portion 1..3; for single items, leave Portion columns empty).',
+    'Pricing Rule: For single-price items, set Default Price and leave Portion 1..3 columns empty. For items with portion prices (e.g., Half/Full), leave Default Price blank and fill Portion 1..3 columns instead.',
     'Infer missing Food Type, Spicy Index, and short Ingredients with high confidence. Quote fields with commas.',
     'Optional columns (add only if printed on menu): Unit Value, Unit Type, Dine-in Price, Parcel Price, Delivery Price, Discount Type (none|percent|fixed), Discount Value, Shortcut Code (digits only).',
     'Keep exact column count per row (11 commas for the 12 columns below). Output ONLY raw CSV text (or a downloadable .csv via Python) with no markdown or commentary.',
