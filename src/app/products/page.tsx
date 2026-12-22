@@ -7,7 +7,11 @@ import { Download, Smartphone, Monitor, Calendar, ExternalLink, Globe, Tag, Hard
 import SectionDivider from '@/components/atoms/SectionDivider';
 import { website } from '@/config/contact';
 import { useAOS } from '@/hooks/useAOS';
-import { API_ENDPOINTS } from '@/config/api';
+import {
+  API_ENDPOINTS,
+  PRODUCT_DOWNLOAD_URLS,
+  resolveProductDownloadUrl,
+} from '@/config/api';
 
 interface DownloadItem {
   version: string | null;
@@ -59,44 +63,50 @@ const ProductsPage: React.FC = () => {
     return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   };
 
+  const mobileVersion = downloadsData?.mobile_app?.version || '2.4.0';
+  const mobileSizeMb = downloadsData?.mobile_app?.file_size_mb || 130.37;
+  const posVersion = downloadsData?.pos_app?.version || '2.4.0';
+  const posSizeMb = downloadsData?.pos_app?.file_size_mb || 133.29;
+
   const productsV2 = [
     {
       name: 'Mobile App',
       image: 'images/mm/mm.png',
       description: 'Revolutionary restaurant management platform with AI-powered insights, real-time analytics, and advanced automation features for modern restaurant owners.',
-      downloadUrl: downloadsData?.mobile_app?.download_url || '#',
+      downloadUrl: resolveProductDownloadUrl(
+        downloadsData?.mobile_app,
+        PRODUCT_DOWNLOAD_URLS.mobileApp
+      ),
       platform: 'Android 6.0 and above',
-      details: downloadsData?.mobile_app?.version 
-        ? [
-            { icon: <Tag className="w-4 h-4" />, text: `Version: ${downloadsData.mobile_app.version}` },
-            { icon: <Calendar className="w-4 h-4" />, text: `Released: ${formatDate(downloadsData.mobile_app.release_date)}` },
-            { icon: <HardDrive className="w-4 h-4" />, text: `Size: ${downloadsData.mobile_app.file_size_mb} MB` }
-          ]
-        : []
+      details: [
+        { icon: <Tag className="w-4 h-4" />, text: `Version: ${mobileVersion}` },
+        ...(downloadsData?.mobile_app?.release_date
+          ? [{ icon: <Calendar className="w-4 h-4" />, text: `Released: ${formatDate(downloadsData.mobile_app.release_date)}` }]
+          : []),
+        { icon: <HardDrive className="w-4 h-4" />, text: `Size: ${mobileSizeMb} MB` }
+      ]
     },
     {
       name: 'POS System',
       image: 'images/mm/mm.png',
       description: 'Next-generation point-of-sale system featuring cloud synchronization, advanced inventory management, and integrated payment processing.',
-      downloadUrl: downloadsData?.pos_app?.download_url || '#',
+      downloadUrl: resolveProductDownloadUrl(
+        downloadsData?.pos_app,
+        PRODUCT_DOWNLOAD_URLS.posApp
+      ),
       platform: 'Windows 7 and above',
-      details: downloadsData?.pos_app?.version 
-        ? [
-            { icon: <Tag className="w-4 h-4" />, text: `Version: ${downloadsData.pos_app.version}` },
-            { icon: <Calendar className="w-4 h-4" />, text: `Released: ${formatDate(downloadsData.pos_app.release_date)}` },
-            { icon: <HardDrive className="w-4 h-4" />, text: `Size: ${downloadsData.pos_app.file_size_mb} MB` }
-          ]
-        : []
+      details: [
+        { icon: <Tag className="w-4 h-4" />, text: `Version: ${posVersion}` },
+        ...(downloadsData?.pos_app?.release_date
+          ? [{ icon: <Calendar className="w-4 h-4" />, text: `Released: ${formatDate(downloadsData.pos_app.release_date)}` }]
+          : []),
+        { icon: <HardDrive className="w-4 h-4" />, text: `Size: ${posSizeMb} MB` }
+      ]
     }
   ];
 
   const productsV2Web = {
     production: [
-      {
-        name: 'MenuMitra Customer',
-        url: website.customer,
-        description: 'Customer-facing web application for online ordering, menu browsing, and seamless dining experience.'
-      },
       {
         name: 'MenuMitra Kitchen Display System',
         url: website.kds,
@@ -269,7 +279,7 @@ const ProductsPage: React.FC = () => {
                 </div>
               </div>
               
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto gap-6">
                 {productsV2Web.production.map((product, index) => (
                   <div 
                     key={index} 
