@@ -150,6 +150,50 @@ export const getProductDownloadUrl = (filename: string): string => {
   return `${getBaseDomain()}/website/${filename}`;
 };
 
+export const PROD_DOWNLOAD_BASE_URL = 'https://172.105.63.43/website/downloads';
+
+export const PRODUCT_DOWNLOAD_URLS = {
+  mobileApp: `${PROD_DOWNLOAD_BASE_URL}/v2_4/MenuMitra-Mobile-2.4.0.apk`,
+  posApp: `${PROD_DOWNLOAD_BASE_URL}/v2_4/MenuMitra-POS-2.4.0-x64.exe`,
+} as const;
+
+/**
+ * Resolve product download URL from /get_latest_downloads, normalizing legacy
+ * menu4.xyz download URLs onto the v2.4 server (172.105.63.43) and falling back
+ * to the direct v2.4 installer URLs instead of '#'.
+ */
+export const resolveProductDownloadUrl = (
+  item:
+    | {
+        download_url?: string | null;
+        version_folder?: string | null;
+        filename?: string | null;
+      }
+    | null
+    | undefined,
+  fallbackUrl: string
+): string => {
+  const apiUrl = item?.download_url?.trim();
+  if (apiUrl) {
+    if (/^https?:\/\/menu4\.xyz\/website\/downloads\//i.test(apiUrl)) {
+      if (item?.version_folder && item?.filename) {
+        return `${PROD_DOWNLOAD_BASE_URL}/${item.version_folder}/${item.filename}`;
+      }
+      return apiUrl.replace(
+        /^https?:\/\/menu4\.xyz\/website\/downloads/i,
+        PROD_DOWNLOAD_BASE_URL
+      );
+    }
+    return apiUrl;
+  }
+
+  if (item?.version_folder && item?.filename) {
+    return `${PROD_DOWNLOAD_BASE_URL}/${item.version_folder}/${item.filename}`;
+  }
+
+  return fallbackUrl;
+};
+
 // ============================================================================
 // v2.4 API Configuration (Staff Auth, Outlets, Categories, Bulk Menu Upload)
 // ============================================================================
