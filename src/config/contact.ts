@@ -17,8 +17,8 @@ export const CONTACT_CONFIG = {
     www: 'menumitra.com',
     // Subdomain URLs
     // stats: 'https://stats.menumitra.com',
-    kds: 'https://kds.2.3.menumitra.com/',
-    cds: 'https://cds.2.3.menumitra.com/',
+    kds: 'https://kds.2.4.menumitra.com/',
+    cds: 'https://cds.2.4.menumitra.com/',
     customer: 'https://customer.2.3.menumitra.com/',
   },
   
